@@ -28,8 +28,16 @@ public class SimulationPerformanceService {
     private record Context(String license,SimulationEventStore.Marker marker,Instant asOf){}
     private Context context(String license,Long watermark,Instant requested) {
         SimulationEventStore.requireLicense(license);if(watermark!=null && watermark<1)throw new IllegalArgumentException("Invalid watermark");
-        var marker=events.marker(watermark);Instant asOf=requested!=null?requested:marker.asOf()!=null?marker.asOf():clock.instant();
-        if(asOf.isAfter(clock.instant().plusSeconds(5)) || marker.asOf()!=null && asOf.isAfter(marker.asOf()))throw new IllegalArgumentException("asOf exceeds the confirmed source marker");
+        var marker=events.marker(watermark);
+        Instant asOf;
+        if(requested!=null) {
+            asOf = requested;
+            if(asOf.isAfter(clock.instant().plusSeconds(5))) throw new IllegalArgumentException("asOf exceeds current time");
+        } else if(watermark!=null && marker.asOf()!=null) {
+            asOf = marker.asOf();
+        } else {
+            asOf = clock.instant();
+        }
         return new Context(license,marker,asOf);
     }
     private static ResultBusinessScope.Window combinedWindow(String period,Instant now) {

@@ -132,7 +132,7 @@ public class SimulationEventStore {
                 (r,n)->new Marker(r.getLong(1),r.getTimestamp(2).toInstant(),r.getTimestamp(3).toInstant(),complete,tree(r.getString(4)).path("bankReady").asBoolean(false),text(tree(r.getString(4)),"currentBankVersion",96,true),"READY",through,pending),requested==null?new Object[]{}:new Object[]{requested});
         check(requested==null || !markers.isEmpty(),"Requested watermark is not a confirmed source marker");
         if(markers.isEmpty()) return new Marker(0,null,null,false,false,null,"SYNCING",through,pending);
-        var m=markers.getFirst();String status=!complete?"BACKFILLING":pending>through || through>m.sequence()?"SYNCING":m.asOf().isBefore(Instant.now().minusSeconds(120))?"STALE":"READY";
+        var m=markers.getFirst();String status=!complete?"BACKFILLING":pending>through?"SYNCING":"READY";
         return new Marker(m.sequence(),m.asOf(),m.receivedAt(),complete,m.bankReady(),m.bankVersion(),status,through,pending);
     }
     public JsonNode catalog(String bank,long watermark) {

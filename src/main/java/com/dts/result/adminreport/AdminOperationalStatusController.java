@@ -23,7 +23,7 @@ public class AdminOperationalStatusController {
         Map<String,Object> local=monitor.integrationStatus();
         var out=new LinkedHashMap<String,Object>();out.put("sourceService","dts-result");out.put("asOf",Instant.now());
         out.put("dataStatus","PARTIAL");out.put("localProjectionStatus",local.get("dataStatus"));out.put("consumer",local);
-        out.put("sourceProducerStatus",null);out.put("missingSources",List.of("dts-practice","dts-examination"));
+        out.put("sourceProducerStatus",null);out.put("missingSources",List.of("dts-practice"));
         out.put("warnings",List.of("Projection state does not prove all producers have delivered their events"));
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(out);
     }
